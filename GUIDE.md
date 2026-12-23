@@ -30,7 +30,7 @@ Add `takeln` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-takeln = "0.11.0"
+takeln = "0.12"
 async-trait = "0.1"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

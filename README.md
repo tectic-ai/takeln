@@ -1,47 +1,62 @@
-# takeln
+<h1>
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/media/takeln-compact.svg">
+    <img alt="takeln: Agent runs that survive a crash and wait for a human. Part of the tectic suite." width="100%" src="docs/media/takeln-social.svg">
+  </picture>
+</h1>
 
-[![CI](https://github.com/NMA-vc/takeln/actions/workflows/ci.yml/badge.svg)](https://github.com/NMA-vc/takeln/actions/workflows/ci.yml)
-[![Crates.io](https://img.shields.io/crates/v/takeln.svg)](https://crates.io/crates/takeln)
-[![docs.rs](https://img.shields.io/docsrs/takeln)](https://docs.rs/takeln)
-[![License](https://img.shields.io/crates/l/takeln.svg)](LICENSE)
-[![MSRV](https://img.shields.io/badge/MSRV-1.77.0-blue.svg)](https://blog.rust-lang.org/2024/03/21/Rust-1.77.0.html)
+takeln is a Rust library that runs an agent as a graph of steps, saves a checkpoint after each one, and picks up from the last checkpoint after a crash or a human decision.
 
-> Typed Rust runtime for durable DAG-based agent workflows.
+One of three parts of the **tectic suite**: **takeln runs** + [Reede](https://github.com/tectic-ai/reede) proves + [weeger](https://github.com/tectic-ai/weeger) learns.
 
-`takeln` (Plattdeutsch for rigging/tackle) is a lightweight, production-grade execution engine for Directed Acyclic Graphs (DAGs) in Rust. Designed by NMA (New Model Agents), it provides built-in wave-based parallel scheduling, robust state checkpointing, retry policies, budget enforcement, and LLM metadata instrumentation.
+<img align="right" width="420" src="docs/media/quickstart.svg" alt="Terminal replay: a run is killed in its second step, and the next process resumes there">
 
----
+## Quick start
 
-## Why takeln?
+You need [Rust 1.89 or newer](https://rustup.rs) and a C compiler for the bundled SQLite. No API key, no server.
 
-Agentic workflows require structured execution environments where state can be:
-1. **Parallelised safely**: Tasks that do not depend on each other should execute concurrently.
-2. **Checkpoint-resumable**: If a long-running LLM call fails, you should resume execution exactly from the last wave rather than re-running the entire flow.
-3. **Audit-trailed**: Observability and token tracking must be first-class citizens.
+**1. Get the code.**
 
-`takeln` solves these challenges with a clean, feature-gated library API, allowing you to run agent tasks with minimal boilerplate.
-
----
-
-## Installation
-
-Add `takeln` to your `Cargo.toml`:
-```toml
-[dependencies]
-takeln = "0.12.0"
+```sh
+git clone https://github.com/tectic-ai/takeln
+cd takeln
 ```
 
-With optional features:
-```toml
-[dependencies]
-takeln = { version = "0.12.0", features = ["sqlite"] }
+**2. Start a run that dies.** It finishes `fetch`, then the process aborts inside `summarise`. The error is the point.
+
+```sh
+cargo run --features sqlite --example survive_crash
 ```
 
----
+**3. Run the same command again.** Expect `checkpoint found, resuming`, no second `fetch`, and `done: fetch -> summarise -> publish`.
 
-## Quick Start
+```sh
+cargo run --features sqlite --example survive_crash
+```
 
-Here is a simple 20-line example demonstrating sequential execution:
+A step that was cut off runs again from its start, so give outside effects an idempotency key: `NodeContext::execution_id` stays the same across a resume.
+
+To see a run stop for a person's approval, try `cargo run --example hitl_approval`.
+
+## One suite, three parts
+
+| Part | Its job | What you get |
+|---|---|---|
+| **takeln** (this repository) | **Runs** the agent | durable steps, crash recovery, approval gates, budgets |
+| [Reede](https://github.com/tectic-ai/reede) | **Governs** it and **proves** what it did | spending limits, allowed hosts, expiring credentials, signed receipts |
+| [weeger](https://github.com/tectic-ai/weeger) | **Learns** from the people who correct it | edits as evidence, proposed lessons, replay checks, human approval |
+
+A run goes through them in that order: takeln pauses it for a person, Reede refuses it or signs a receipt for it, and weeger ties the person's correction to that same receipt. [One runnable example](https://github.com/tectic-ai/weeger/blob/main/examples/suite.rs) shows all three on a single reply.
+
+Use one part or all of them. takeln and Reede do not depend on each other. weeger is the feedback part of the Reede crate under its own name, so installing weeger installs Reede. All three are Rust and Apache-2.0. The names are Plattdeutsch, because the suite is built in Hamburg.
+
+## Use it in your project
+
+```sh
+cargo add takeln async-trait
+cargo add serde --features derive
+cargo add tokio --features macros,rt-multi-thread
+```
 
 ```rust
 use async_trait::async_trait;
@@ -74,7 +89,13 @@ async fn main() {
 }
 ```
 
----
+Add `--features sqlite` or `--features postgres` to `cargo add takeln` for checkpoints that outlive the process. The in-memory store does not.
+
+## Is it for you?
+
+- **Yes**, if you write Rust and want durable agent runs inside your own binary, with no extra service to operate.
+- **Look at [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview)** if your agent is in Python.
+- **Look at [Temporal](https://docs.temporal.io) or [Restate](https://docs.restate.dev)** if you want a separate workflow server shared by services in several languages.
 
 ## Core Concepts
 
@@ -124,9 +145,9 @@ Control how parallel DAG waves handle failures:
 ### 8. Observability
 Built-in support for structured tracing and custom metrics:
 
-- **`TracingEmitter`** — plug-and-play emitter that logs structured spans via the `tracing` crate.
-- **`MetricsHook`** — trait for integrating with Prometheus, StatsD, OpenTelemetry Metrics, etc. Callbacks fire on node completion, graph completion, and checkpoint saves.
-- **`ExecutionRecord`** — timestamped execution history accessible via `graph.execution_history()` for replay and auditing.
+- **`TracingEmitter`** - plug-and-play emitter that logs structured spans via the `tracing` crate.
+- **`MetricsHook`** - trait for integrating with Prometheus, StatsD, OpenTelemetry Metrics, etc. Callbacks fire on node completion, graph completion, and checkpoint saves.
+- **`ExecutionRecord`** - timestamped execution history accessible via `graph.execution_history()` for replay and auditing.
 
 ```rust
 // Use TracingEmitter for structured logging
@@ -149,37 +170,11 @@ Conditional edges can create cycles in `Graph::run()`, enabling retry loops and 
 Beyond simple interrupt-before/after, nodes can yield with a `YieldRequest` containing a message, JSON schema, and `ResumeMode`. Resume with `graph.resume_with_input()` which validates input against the schema before continuing.
 
 ### 12. Dynamic Nodes
-`DynamicNode<S>` and `ChildRunner<S>` enable imperative child node orchestration — dynamically invoke registered nodes at runtime rather than declaring static edges. Dynamic execution is atomic for checkpointing.
+`DynamicNode<S>` and `ChildRunner<S>` enable imperative child node orchestration - dynamically invoke registered nodes at runtime rather than declaring static edges. Dynamic execution is atomic for checkpointing.
 
----
+## Custom checkpointers
 
-## Custom Checkpointers
-
-Implementing a custom checkpointer allows you to bind state saving to external APIs, databases, or filesystem files. The `Checkpointer` trait is defined as follows:
-
-```rust
-#[async_trait]
-pub trait Checkpointer<S: State>: Send + Sync {
-    async fn save_state(
-        &self,
-        thread_id: String,
-        state: S,
-        next_node: String,
-        dag: Option<&DAG>,
-        status: CheckpointStatus,
-    ) -> Result<String, TakelnError>;
-
-    async fn load_state(&self, thread_id: String) -> Result<Option<(S, CheckpointMeta, Option<DAG>)>, TakelnError>;
-
-    async fn load_version(&self, thread_id: String, checkpoint_id: String) -> Result<Option<(S, CheckpointMeta, Option<DAG>)>, TakelnError>;
-
-    async fn list_checkpoints(&self, thread_id: String) -> Result<Vec<CheckpointMeta>, TakelnError>;
-
-    async fn delete_checkpoints(&self, thread_id: String, policy: RetentionPolicy) -> Result<usize, TakelnError>;
-}
-```
-
----
+Implement the `Checkpointer` trait to keep checkpoints in your own store. The [API docs](https://docs.rs/takeln/latest/takeln/checkpoint/trait.Checkpointer.html) have the current signatures.
 
 ## Feature Flags
 
@@ -188,25 +183,19 @@ pub trait Checkpointer<S: State>: Send + Sync {
 | `postgres` | No | Enables `PostgresCheckpointer` backed by PostgreSQL via `sqlx` |
 | `sqlite` | No | Enables `SqliteCheckpointer` backed by SQLite via `rusqlite` (bundled) |
 
----
+## Status
+
+takeln 0.12.0 is on [crates.io](https://crates.io/crates/takeln) and needs Rust 1.77 or newer. The `sqlite` feature with the patched SQLite needs Rust 1.89. It is pre-1.0, so the API can change between minor versions. See [what changed](CHANGELOG.md).
 
 ## Documentation
 
-- **[GUIDE.md](GUIDE.md)** — Comprehensive getting started guide
-- **[API Docs](https://docs.rs/takeln)** — Full type reference
-- **[examples/](examples/)** — 11 working examples covering sequential chains, parallel DAGs, conditional routing, human-in-the-loop, crash recovery, LLM metadata, builder APIs, loops, structured HITL, and dynamic nodes
+| Read | For |
+|---|---|
+| [GUIDE.md](GUIDE.md) | building your first workflow, step by step |
+| [examples/](examples/) | 11 runnable programs, from a simple chain to crash recovery |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | how the engine works inside |
+| [docs.rs/takeln](https://docs.rs/takeln) | the full API |
 
----
+Copyright 2026 NMA Venture Capital GmbH, Hamburg. [Apache-2.0](LICENSE).
 
-## Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md).
-
----
-
-## License
-
-Copyright 2026 **NMA Venture Capital GmbH**, Hamburg.
-Licensed under the [Apache License, Version 2.0](LICENSE).
+[Contributing](CONTRIBUTING.md) | [Code of conduct](CODE_OF_CONDUCT.md) | [Security](SECURITY.md) | [Changelog](CHANGELOG.md)

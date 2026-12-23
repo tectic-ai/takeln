@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `examples/survive_crash.rs`: a process aborts mid-run and the next one resumes from SQLite.
+
+### Changed
+- README: tested three-step quick start, and takeln's place in the tectic suite next to Reede and weeger.
+- Package links point to `tectic-ai/takeln`.
+- The `sqlite` feature accepts `rusqlite` 0.32 to 0.41. New builds pick 0.41, which needs Rust 1.89; the crate itself still builds on 1.77. Applications that link `sqlx` 0.8 with SQLite can stay on 0.32.
+
+### Security
+- `rusqlite` 0.41 bundles SQLite 3.54, which fixes RUSTSEC-2026-0459. The lockfile also moves to patched `serde_json` and `url`.
+
 ### Planned (0.12.x)
 - Raw node error text still reaches `error!`/`warn!` in `graph.rs` and `TakelnError::ExecutionError`; routing it through `safe_error` is planned for 0.12.x.
 

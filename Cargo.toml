@@ -6,8 +6,8 @@ rust-version = "1.77.0"
 authors = ["NMA (New Model Agents) <hello@nma.vc>"]
 license = "Apache-2.0"
 description = "Typed Rust runtime for durable DAG-based agent workflows"
-repository = "https://github.com/NMA-vc/takeln"
-homepage = "https://github.com/NMA-vc/takeln"
+repository = "https://github.com/tectic-ai/takeln"
+homepage = "https://github.com/tectic-ai/takeln"
 documentation = "https://docs.rs/takeln"
 readme = "README.md"
 keywords = ["agents", "dag", "agentic", "ai", "orchestration"]
@@ -48,13 +48,19 @@ default-features = false
 features = ["json", "chrono", "uuid"]
 
 [dependencies.rusqlite]
-version = "0.32"
+# A range on purpose. New builds get the patched SQLite (RUSTSEC-2026-0459, fixed in 0.41, which
+# needs Rust 1.89). An application that also links sqlx 0.8 with SQLite can stay on 0.32.
+version = ">=0.32, <0.42"
 optional = true
 features = ["bundled"]
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["async_tokio"] }
 proptest = "1"
+
+[[example]]
+name = "survive_crash"
+required-features = ["sqlite"]
 
 [[bench]]
 name = "sequential_throughput"

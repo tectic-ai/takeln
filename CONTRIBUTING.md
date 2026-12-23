@@ -5,14 +5,14 @@ Thank you for your interest in contributing to `takeln`! We welcome contribution
 ## Reporting Bugs
 
 If you find a bug, please open an issue on GitHub:  
-[https://github.com/NMA-vc/takeln/issues](https://github.com/NMA-vc/takeln/issues)
+[https://github.com/tectic-ai/takeln/issues](https://github.com/tectic-ai/takeln/issues)
 
 Please include as much detail as possible, including steps to reproduce the issue, expected behavior, and actual behavior.
 
 ## Requesting Features
 
 Have an idea for a new feature? We'd love to hear it! Please open an issue on GitHub:  
-[https://github.com/NMA-vc/takeln/issues](https://github.com/NMA-vc/takeln/issues)
+[https://github.com/tectic-ai/takeln/issues](https://github.com/tectic-ai/takeln/issues)
 
 Describe the feature clearly and provide any relevant context or examples.
 
@@ -23,7 +23,7 @@ To get started with development:
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/NMA-vc/takeln.git
+   git clone https://github.com/tectic-ai/takeln.git
    cd takeln
    ```
 
@@ -76,6 +76,6 @@ All pull requests must pass continuous integration (CI) checks, including `cargo
 
 ## License
 
-By contributing to `takeln`, you agree that your contributions will be licensed under the [Apache-2.0 License](https://github.com/NMA-vc/takeln/blob/main/LICENSE). Please see the `LICENSE` file for more details.
+By contributing to `takeln`, you agree that your contributions will be licensed under the [Apache-2.0 License](https://github.com/tectic-ai/takeln/blob/main/LICENSE). Please see the `LICENSE` file for more details.
 
 Thank you again for your contributions!

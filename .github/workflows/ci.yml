@@ -24,7 +24,13 @@ jobs:
           - "--features sqlite"
           - "--features postgres"
           - "--all-features"
+        include:
+          # The locked, patched SQLite needs Rust 1.89; the rest of the crate stays on 1.77.
+          - rust: "1.89.0"
+            features: "--features sqlite"
         exclude:
+          - rust: "1.77.0"
+            features: "--features sqlite"
           - rust: "1.77.0"
             features: "--features postgres"
           - rust: "1.77.0"

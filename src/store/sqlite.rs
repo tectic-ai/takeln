@@ -354,6 +354,8 @@ impl<S: State> Checkpointer<S> for SqliteCheckpointer<S> {
             match policy {
                 RetentionPolicy::KeepAll => Ok(0),
                 RetentionPolicy::KeepLast(n) => {
+                    // SQLite integers are i64; a larger count keeps everything anyway.
+                    let n = i64::try_from(n).unwrap_or(i64::MAX);
                     let deleted = conn.execute(
                         "DELETE FROM takeln_checkpoints WHERE thread_id = ?1 AND id NOT IN (SELECT id FROM takeln_checkpoints WHERE thread_id = ?1 ORDER BY created_at DESC LIMIT ?2)",
                         rusqlite::params![thread_id, n],

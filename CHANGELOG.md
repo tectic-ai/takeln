@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Planned (0.12.x)
+- Raw node error text still reaches `error!`/`warn!` in `graph.rs` and `TakelnError::ExecutionError`; routing it through `safe_error` is planned for 0.12.x.
+
+## [0.12.1] - 2026-12-23
+
 ### Added
 - `examples/survive_crash.rs`: a process aborts mid-run and the next one resumes from SQLite.
 
@@ -17,9 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - `rusqlite` 0.41 bundles SQLite 3.54, which fixes RUSTSEC-2026-0459. The lockfile also moves to patched `serde_json` and `url`.
-
-### Planned (0.12.x)
-- Raw node error text still reaches `error!`/`warn!` in `graph.rs` and `TakelnError::ExecutionError`; routing it through `safe_error` is planned for 0.12.x.
 
 ## [0.12.0] - 2026-09-30
 

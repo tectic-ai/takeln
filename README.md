@@ -1,6 +1,6 @@
 <h1>
   <picture>
-    <source media="(max-width: 600px)" srcset="docs/media/takeln-compact.svg">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/tectic-ai/takeln/main/docs/media/takeln-compact.svg">
     <img alt="takeln: Agent runs that survive a crash and wait for a human. Part of the tectic suite." width="100%" src="docs/media/takeln-social.svg">
   </picture>
 </h1>
@@ -185,7 +185,7 @@ Implement the `Checkpointer` trait to keep checkpoints in your own store. The [A
 
 ## Status
 
-takeln 0.12.0 is on [crates.io](https://crates.io/crates/takeln) and needs Rust 1.77 or newer. The `sqlite` feature with the patched SQLite needs Rust 1.89. It is pre-1.0, so the API can change between minor versions. See [what changed](CHANGELOG.md).
+takeln 0.12.1 is on [crates.io](https://crates.io/crates/takeln) and needs Rust 1.77 or newer. The `sqlite` feature with the patched SQLite needs Rust 1.89. It is pre-1.0, so the API can change between minor versions. See [what changed](CHANGELOG.md).
 
 ## Documentation
 
